@@ -1,0 +1,426 @@
+import React, { useState, useEffect, useRef } from 'react';
+
+// --- DATA ---
+const FOOD_OPTIONS = [
+  { id: 'pizza', name: 'Pizza', emoji: '🍕', img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80' },
+  { id: 'steak', name: 'Steak', emoji: '🥩', img: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=600&q=80' },
+  { id: 'sushi', name: 'Sushi', emoji: '🍣', img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=600&q=80' },
+  { id: 'burger', name: 'Burger', emoji: '🍔', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80' },
+  { id: 'lasagna', name: 'Lasagna', emoji: '🍝', img: 'https://images.unsplash.com/photo-1619895092538-128341789043?auto=format&fit=crop&w=600&q=80' },
+  { id: 'tacos', name: 'Tacos', emoji: '🌮', img: 'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=600&q=80' },
+  { id: 'chicken', name: 'Fried Chicken', emoji: '🍗', img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80' },
+  { id: 'icecream', name: 'Ice Cream', emoji: '🍨', img: 'https://images.unsplash.com/photo-1563805042-7684c8a9e9ce?auto=format&fit=crop&w=600&q=80' },
+];
+
+const FLOWER_OPTIONS = [
+  { id: 'red_rose', name: 'Red Rose', emoji: '🌹', img: 'https://images.unsplash.com/photo-1548094990-c16ca90f1f0c?auto=format&fit=crop&w=600&q=80' },
+  { id: 'white_rose', name: 'White Rose', emoji: '🤍', img: 'https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=600&q=80' },
+  { id: 'tulip', name: 'Tulip', emoji: '🌷', img: 'https://images.unsplash.com/photo-1520764816823-7711202ed612?auto=format&fit=crop&w=600&q=80' },
+  { id: 'sunflower', name: 'Sunflower', emoji: '🌻', img: 'https://images.unsplash.com/photo-1559868514-6d97a9f83610?auto=format&fit=crop&w=600&q=80' },
+  { id: 'hydrangea', name: 'Blue Hydrangea', emoji: '💙', img: 'https://images.unsplash.com/photo-1506509652250-98317e35b719?auto=format&fit=crop&w=600&q=80' },
+  { id: 'lily', name: 'Lily', emoji: '🌼', img: 'https://images.unsplash.com/photo-1582294132038-09dc3eec4b03?auto=format&fit=crop&w=600&q=80' },
+  { id: 'orchid', name: 'Orchid', emoji: '🌺', img: 'https://images.unsplash.com/photo-1564844444706-e613b5d1e4bd?auto=format&fit=crop&w=600&q=80' },
+  { id: 'lavender', name: 'Lavender', emoji: '💜', img: 'https://images.unsplash.com/photo-1498842603814-72fb66a36683?auto=format&fit=crop&w=600&q=80' },
+];
+
+const ACTIVITY_OPTIONS = [
+  { id: 'movie', name: 'Movie', emoji: '🎬', img: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=600&q=80' },
+  { id: 'coffee', name: 'Coffee', emoji: '☕', img: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80' },
+  { id: 'bowling', name: 'Bowling', emoji: '🎳', img: 'https://images.unsplash.com/photo-1559564023-e69c1ce81bb9?auto=format&fit=crop&w=600&q=80' },
+  { id: 'walking', name: 'Walking', emoji: '🚶', img: 'https://images.unsplash.com/photo-1516568169123-5d7d3d25ce4f?auto=format&fit=crop&w=600&q=80' },
+  { id: 'arcade', name: 'Arcade', emoji: '🎮', img: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=600&q=80' },
+  { id: 'picnic', name: 'Picnic', emoji: '🧺', img: 'https://images.unsplash.com/photo-1596241913164-944e83c7ccfa?auto=format&fit=crop&w=600&q=80' },
+];
+
+// --- COMPONENTS ---
+
+// 1. Floating Hearts Background
+const FloatingHearts = () => {
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {[...Array(20)].map((_, i) => {
+        const size = Math.random() * 20 + 10;
+        const left = Math.random() * 100;
+        const duration = Math.random() * 10 + 5;
+        const delay = Math.random() * 5;
+        return (
+          <div
+            key={i}
+            className="absolute text-pink-500/30 animate-float"
+            style={{
+              left: `${left}%`,
+              bottom: '-50px',
+              fontSize: `${size}px`,
+              animationDuration: `${duration}s`,
+              animationDelay: `${delay}s`,
+            }}
+          >
+            ❤️
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+// 2. Confetti Background for the final page
+const Confetti = () => {
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-50">
+      {[...Array(50)].map((_, i) => {
+        const colors = ['#FFD700', '#FF69B4', '#FFFFFF', '#FFB6C1'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const left = Math.random() * 100;
+        const duration = Math.random() * 3 + 2;
+        const delay = Math.random() * 2;
+        return (
+          <div
+            key={i}
+            className="absolute animate-confetti"
+            style={{
+              left: `${left}%`,
+              top: '-20px',
+              width: '10px',
+              height: '10px',
+              backgroundColor: color,
+              borderRadius: Math.random() > 0.5 ? '50%' : '0',
+              animationDuration: `${duration}s`,
+              animationDelay: `${delay}s`,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+// 3. Selection Card
+const SelectionCard = ({ item, onSelect }) => (
+  <button
+    onClick={() => onSelect(item)}
+    className="group relative overflow-hidden rounded-2xl aspect-square transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_20px_rgba(255,215,0,0.4)] border border-white/10"
+  >
+    <img src={item.img} alt={item.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+    <div className="absolute bottom-0 left-0 right-0 p-4 text-center">
+      <span className="text-3xl block mb-2">{item.emoji}</span>
+      <h3 className="text-white font-serif text-lg md:text-xl font-semibold tracking-wide">{item.name}</h3>
+    </div>
+  </button>
+);
+
+// --- MAIN APP ---
+export default function App() {
+  const [step, setStep] = useState(0);
+  const [selections, setSelections] = useState({
+    date: '',
+    food: null,
+    likesFlowers: null,
+    flower: null,
+    activity: null,
+  });
+
+  const [noBtnStyle, setNoBtnStyle] = useState({ top: 0, left: 0, scale: 1 });
+  const containerRef = useRef(null);
+
+  // Styles Injection
+  useEffect(() => {
+    const styleSheet = document.createElement('style');
+    styleSheet.type = 'text/css';
+    styleSheet.innerText = `
+      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap');
+      
+      body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background-color: #0a0a0a;
+        background-image: radial-gradient(circle at 50% 0%, #2a1122 0%, #0a0a0a 70%);
+        color: white;
+        overflow-x: hidden;
+      }
+      
+      h1, h2, h3, .font-serif {
+        font-family: 'Playfair Display', serif;
+      }
+
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+
+      .glowing-btn-gold {
+        background: linear-gradient(135deg, #FFD700, #FDB931);
+        color: #000;
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        transition: all 0.3s ease;
+      }
+      .glowing-btn-gold:hover {
+        box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+        transform: translateY(-2px);
+      }
+
+      .glowing-btn-pink {
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        color: #fff;
+        box-shadow: 0 0 20px rgba(255, 105, 180, 0.4);
+        transition: all 0.3s ease;
+      }
+      .glowing-btn-pink:hover {
+        box-shadow: 0 0 30px rgba(255, 105, 180, 0.6);
+        transform: translateY(-2px);
+      }
+
+      @keyframes float {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+      }
+      .animate-float {
+        animation: float linear infinite;
+      }
+
+      @keyframes confetti {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+      }
+      .animate-confetti {
+        animation: confetti linear infinite;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.8s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    `;
+    document.head.appendChild(styleSheet);
+    return () => document.head.removeChild(styleSheet);
+  }, []);
+
+  const moveNoButton = () => {
+    const maxX = window.innerWidth * 0.6;
+    const maxY = window.innerHeight * 0.6;
+    const randomX = Math.floor(Math.random() * maxX) - maxX / 2;
+    const randomY = Math.floor(Math.random() * maxY) - maxY / 2;
+    const newScale = Math.max(0.1, noBtnStyle.scale - 0.15); // Shrink it
+
+    setNoBtnStyle({
+      left: randomX,
+      top: randomY,
+      scale: newScale,
+    });
+  };
+
+  const renderStep = () => {
+    switch (step) {
+      case 0:
+        return (
+          <div className="flex flex-col items-center justify-center text-center fade-in">
+            <h1 className="text-4xl md:text-6xl font-serif mb-12 font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-gold-200 to-pink-300" style={{ backgroundImage: 'linear-gradient(to right, #fbc2eb 0%, #a6c1ee 51%, #fbc2eb 100%)' }}>
+              Will you go on a date with me? ❤️
+            </h1>
+            <div className="flex gap-8 items-center justify-center relative w-full h-40" ref={containerRef}>
+              <button
+                onClick={() => setStep(1)}
+                className="glowing-btn-gold px-10 py-4 rounded-full text-xl font-bold z-10"
+              >
+                Yes ❤️
+              </button>
+              <button
+                onMouseEnter={moveNoButton}
+                onTouchStart={moveNoButton}
+                onClick={moveNoButton}
+                style={{
+                  transform: `translate(${noBtnStyle.left}px, ${noBtnStyle.top}px) scale(${noBtnStyle.scale})`,
+                  position: noBtnStyle.scale < 1 ? 'absolute' : 'relative',
+                  transition: 'all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+                }}
+                className="bg-gray-800 text-white border border-gray-600 px-10 py-4 rounded-full text-xl font-bold cursor-not-allowed hover:bg-gray-700"
+              >
+                No 😭
+              </button>
+            </div>
+          </div>
+        );
+
+      case 1:
+        return (
+          <div className="flex flex-col items-center justify-center fade-in w-full max-w-md">
+            <div className="glass-panel p-8 rounded-3xl w-full text-center">
+              <h2 className="text-3xl md:text-4xl font-serif mb-8 text-pink-200">
+                When are you free for our date? 📅
+              </h2>
+              <input
+                type="date"
+                className="w-full bg-black/50 border border-pink-500/30 text-white rounded-xl p-4 text-xl outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition-all mb-8 custom-calendar"
+                onChange={(e) => setSelections({ ...selections, date: e.target.value })}
+              />
+              <button
+                onClick={() => selections.date && setStep(2)}
+                disabled={!selections.date}
+                className={`w-full py-4 rounded-xl text-lg font-bold transition-all ${
+                  selections.date ? 'glowing-btn-pink' : 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                }`}
+              >
+                Next Step 💖
+              </button>
+            </div>
+          </div>
+        );
+
+      case 2:
+        return (
+          <div className="flex flex-col items-center justify-center fade-in w-full max-w-5xl">
+            <h2 className="text-3xl md:text-5xl font-serif mb-10 text-gold-200" style={{ color: '#FDB931' }}>
+              What food should we eat? 🍽️
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full">
+              {FOOD_OPTIONS.map((food) => (
+                <SelectionCard
+                  key={food.id}
+                  item={food}
+                  onSelect={(item) => {
+                    setSelections({ ...selections, food: item });
+                    setStep(3);
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="flex flex-col items-center justify-center fade-in text-center">
+            <div className="glass-panel p-10 rounded-3xl">
+              <h2 className="text-4xl md:text-5xl font-serif mb-12 text-pink-200">
+                Do you like flowers? 🌸
+              </h2>
+              <div className="flex flex-col sm:flex-row gap-6 justify-center">
+                <button
+                  onClick={() => {
+                    setSelections({ ...selections, likesFlowers: true });
+                    setStep(3.5);
+                  }}
+                  className="glowing-btn-pink px-12 py-5 rounded-full text-2xl font-bold"
+                >
+                  Yes 🌹
+                </button>
+                <button
+                  onClick={() => {
+                    setSelections({ ...selections, likesFlowers: false, flower: { name: 'None', emoji: '😊' } });
+                    setStep(4);
+                  }}
+                  className="bg-white/10 hover:bg-white/20 border border-white/20 px-12 py-5 rounded-full text-2xl font-bold transition-all"
+                >
+                  No 😊
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 3.5:
+        return (
+          <div className="flex flex-col items-center justify-center fade-in w-full max-w-5xl">
+            <h2 className="text-3xl md:text-5xl font-serif mb-10 text-pink-300">
+              Which are your favorite? 💐
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full">
+              {FLOWER_OPTIONS.map((flower) => (
+                <SelectionCard
+                  key={flower.id}
+                  item={flower}
+                  onSelect={(item) => {
+                    setSelections({ ...selections, flower: item });
+                    setStep(4);
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        );
+
+      case 4:
+        return (
+          <div className="flex flex-col items-center justify-center fade-in w-full max-w-5xl">
+            <h2 className="text-3xl md:text-5xl font-serif mb-10 text-purple-300">
+              What activity sounds fun? 🎉
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 w-full max-w-4xl">
+              {ACTIVITY_OPTIONS.map((activity) => (
+                <SelectionCard
+                  key={activity.id}
+                  item={activity}
+                  onSelect={(item) => {
+                    setSelections({ ...selections, activity: item });
+                    setStep(5);
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        );
+
+      case 5:
+        return (
+          <div className="flex flex-col items-center justify-center fade-in w-full z-10">
+            <Confetti />
+            <div className="glass-panel p-8 md:p-12 rounded-[2rem] w-full max-w-2xl text-center relative overflow-hidden border-t border-l border-white/30 shadow-2xl">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-pink-500/20 rounded-full blur-3xl -mr-20 -mt-20"></div>
+              <div className="absolute bottom-0 left-0 w-64 h-64 bg-gold-500/20 rounded-full blur-3xl -ml-20 -mb-20"></div>
+              
+              <h1 className="text-5xl md:text-6xl font-serif mb-8 text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-pink-200 to-yellow-200" style={{ backgroundImage: 'linear-gradient(to right, #FFD700, #FF69B4)' }}>
+                Date Confirmed ❤️
+              </h1>
+              
+              <div className="bg-black/40 rounded-2xl p-6 md:p-8 mb-8 backdrop-blur-sm border border-white/5 space-y-4 text-left">
+                <div className="flex items-center gap-4 text-xl md:text-2xl">
+                  <span className="w-10 text-center">📅</span>
+                  <span className="text-gray-300">Date:</span>
+                  <strong className="text-white ml-auto">{new Date(selections.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</strong>
+                </div>
+                <div className="flex items-center gap-4 text-xl md:text-2xl">
+                  <span className="w-10 text-center">{selections.food.emoji}</span>
+                  <span className="text-gray-300">Food:</span>
+                  <strong className="text-white ml-auto">{selections.food.name}</strong>
+                </div>
+                {selections.likesFlowers && (
+                  <div className="flex items-center gap-4 text-xl md:text-2xl">
+                    <span className="w-10 text-center">{selections.flower.emoji}</span>
+                    <span className="text-gray-300">Flowers:</span>
+                    <strong className="text-white ml-auto">{selections.flower.name}</strong>
+                  </div>
+                )}
+                <div className="flex items-center gap-4 text-xl md:text-2xl">
+                  <span className="w-10 text-center">{selections.activity.emoji}</span>
+                  <span className="text-gray-300">Activity:</span>
+                  <strong className="text-white ml-auto">{selections.activity.name}</strong>
+                </div>
+              </div>
+
+              <p className="text-2xl md:text-3xl font-serif text-pink-100 mt-8 italic">
+                "Now all that's left is for me to show up on time 😎❤️"
+              </p>
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center p-4 md:p-8 relative">
+      <FloatingHearts />
+      <div className="relative z-10 w-full flex justify-center">
+        {renderStep()}
+      </div>
+    </div>
+  );
+}content://com.android.externalstorage.documents/tree/primary%3Aindex.html::primary:index.html/Index.html
